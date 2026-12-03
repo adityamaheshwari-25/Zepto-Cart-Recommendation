@@ -6,6 +6,13 @@ import java.util.HashMap;
 import java.util.List;
 
 final class CartRecommender {
+    private static final long SMALL_GAP_PAISE = 6_000;
+    private static final long LARGE_GAP_PAISE = 30_000;
+    private static final double SMALL_GAP_PRICE_WEIGHT = 0.70;
+    private static final double LARGE_GAP_PRICE_WEIGHT = 0.20;
+    private static final double MIN_REPURCHASE_CYCLE = 0.75;
+    private static final int MAX_ITEMS_PER_CATEGORY = 2;
+
     record Candidate(String sku, String name, String category, long pricePaise,
                      double complement, double topUp, boolean popularFallback, double categoryAffinity,
                      double repeatAffinity, int elapsedDays, double typicalDays) {}
@@ -15,15 +22,13 @@ final class CartRecommender {
 
     static List<Suggestion> rank(List<Candidate> candidates, long gapPaise, int limit) {
         if (gapPaise <= 0 || limit <= 0) return List.of();
-        // Shift weight from price to relevance as the gap grows from Rs 60 to Rs 300.
-        double transition = Math.clamp((gapPaise - 6_000) / 24_000.0, 0, 1);
-        double priceWeight = 0.70 - 0.50 * transition;
+        double priceWeight = priceWeightForGap(gapPaise);
         var ranked = new ArrayList<Suggestion>();
         for (Candidate item : candidates) {
             double repeat = 0;
             if (item.typicalDays() > 0) {
                 double cycle = item.elapsedDays() / item.typicalDays();
-                if (cycle < 0.75) continue;
+                if (cycle < MIN_REPURCHASE_CYCLE) continue;
                 repeat = item.repeatAffinity() * Math.min(1, cycle);
             }
             double topUp = item.topUp() * (0.5 + 0.5 * item.categoryAffinity());
@@ -40,15 +45,25 @@ final class CartRecommender {
         }
 
         ranked.sort(Comparator.comparingDouble(Suggestion::score).reversed().thenComparing(Suggestion::sku));
+        return selectShelf(ranked, limit);
+    }
+
+    private static List<Suggestion> selectShelf(List<Suggestion> ranked, int limit) {
         var categoryCounts = new HashMap<String, Integer>();
         var shelf = new ArrayList<Suggestion>();
         for (Suggestion suggestion : ranked) {
-            if (categoryCounts.getOrDefault(suggestion.category(), 0) >= 2) continue;
+            if (categoryCounts.getOrDefault(suggestion.category(), 0) >= MAX_ITEMS_PER_CATEGORY) continue;
             shelf.add(suggestion);
             categoryCounts.merge(suggestion.category(), 1, Integer::sum);
             if (shelf.size() == limit) break;
         }
         return shelf;
+    }
+
+    private static double priceWeightForGap(long gapPaise) {
+        double position = (double) (gapPaise - SMALL_GAP_PAISE) / (LARGE_GAP_PAISE - SMALL_GAP_PAISE);
+        return SMALL_GAP_PRICE_WEIGHT
+                - Math.clamp(position, 0, 1) * (SMALL_GAP_PRICE_WEIGHT - LARGE_GAP_PRICE_WEIGHT);
     }
 
     private static double priceFit(long pricePaise, long gapPaise) {

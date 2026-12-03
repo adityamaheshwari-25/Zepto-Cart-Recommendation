@@ -47,6 +47,7 @@ Use the same `storeId` for all three operations. The default `swagger-demo` lets
 1. **Register or update a product.** Click **Try it out**. Select **Pasta**, enter `pasta` for the `sku` path parameter, and click **Execute**. Repeat with **Tomato sauce** (`sauce`) and **Plain yoghurt** (`yoghurt`). The example selector changes the body. Set the path parameter for each product. Expect HTTP 204 for each write.
 2. **Record a completed order.** Execute **First purchase** with `orderId=swagger-order-1`, then **Second purchase** with `orderId=swagger-order-2`. These are Alex's two pasta-and-sauce orders, dated 14 and 7 days before app startup. The second includes yoghurt added at checkout. Reusing an order ID replaces its contents.
 3. **Recommend items for a cart gap.** Keep Alex and the pasta basket fixed. Select a gap and click **Execute**. At **₹59**, yoghurt leads and clears the gap. At **₹135**, sauce is an exact fit. At **₹412**, sauce leads and leaves ₹277. At **₹0**, the shelf is empty. For a custom gap, edit `gapPaise` in the body before executing.
+4. **Check validation.** Change `gapPaise` to `5900.9` and click **Execute**. Expect HTTP 400 because paise must be whole numbers. Set it back to `5900` and confirm HTTP 200. The first item's `sku` should be `yoghurt` and its `remainingPaise` should be `0`.
 
 If you already ran the Postman collection, you can go straight to the recommendations operation and set `storeId` to `postman-demo` to use its order history.
 
@@ -144,13 +145,17 @@ The service computes features in SQL on each request, so newly committed orders 
 
 ## Run the automated tests
 
-`mvn test` runs the Java ranking tests. With PostgreSQL running, use the command below to run both the ranking tests and the REST/database integration tests. The integration tests start their own Spring context, use isolated store IDs, and roll back their data.
+1. From the project root, run the ranking tests with `mvn test`. These use in-memory candidate lists.
+2. Start the local PostgreSQL container and run `podman exec cart-recs-postgres pg_isready -U cart_recs -d cart_recs`. Wait for `accepting connections`.
+3. Run the full suite with the command below. Maven runs the ranking tests during the test phase and the REST/database tests during integration testing. The latter start their own Spring context, use isolated store IDs, and roll back their data.
 
 ```powershell
-mvn "-Dtest=CartRecommenderTest,RecommendationApiIT" verify
+mvn verify
 ```
 
-The integration tests cover order retries and corrections, store isolation, stock and offer filtering, the history window, and invalid inputs. The Postman collection exercises the running HTTP service and leaves its sample store available for experimentation.
+Look for `BUILD SUCCESS` and zero failures and errors in both test summaries. Per-suite reports are in `target/surefire-reports` (ranking) and `target/failsafe-reports` (integration). On Windows, if packaging reports a locked JAR, stop the app instance launched from that JAR, rerun `mvn verify`, then restart the app with `mvn spring-boot:run`.
+
+The integration tests cover order retries and corrections, store isolation, stock and offer filtering, the history window, Swagger examples, and invalid inputs including fractional prices, quantities, and gaps. The Postman collection exercises the running HTTP service and leaves its sample store available for experimentation.
 
 ## Ways to extend the project
 

@@ -83,6 +83,23 @@ class RecommendationApiIT {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void rejectsFractionalMoneyAndQuantities() throws Exception {
+        mvc.perform(post(base + "/recommendations").contentType("application/json").content("""
+                {"shopperId":"alex","basketSkus":[],"gapPaise":5900.9}
+                """)).andExpect(status().isBadRequest());
+
+        mvc.perform(put(base + "/products/milk").contentType("application/json").content("""
+                {"name":"Milk","category":"dairy","pricePaise":5000.9,"inStock":true,"offerEligible":true}
+                """)).andExpect(status().isBadRequest());
+
+        product("milk", true, true);
+        mvc.perform(put(base + "/orders/one").contentType("application/json").content("""
+                {"shopperId":"alex","completedAt":"%s","items":[{"sku":"milk","quantity":1.5}]}
+                """.formatted(Instant.now().minus(1, ChronoUnit.DAYS)))).andExpect(status().isBadRequest());
+        recommend("alex", "[]", 5000).andExpect(jsonPath("$.recommendations").isEmpty());
+    }
+
     private void product(String sku, boolean stock, boolean eligible) throws Exception {
         mvc.perform(put(base + "/products/" + sku).contentType("application/json").content("""
                 {"name":"%s","category":"pantry","pricePaise":5000,"inStock":%s,"offerEligible":%s}
