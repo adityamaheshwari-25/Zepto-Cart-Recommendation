@@ -1,0 +1,940 @@
+{
+  "info": {
+    "name": "Cart recommendations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the folders in order to register six products, record nine historical orders, and compare checkout recommendations. The default store is postman-demo. Sample order IDs are stable and dates are generated at send time. No environment file is required."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8087",
+      "type": "string",
+      "description": "Local Spring Boot server, without a trailing slash."
+    },
+    {
+      "key": "storeId",
+      "value": "postman-demo",
+      "type": "string",
+      "description": "Use a dedicated store for fixtures and deterministic assertions."
+    },
+    {
+      "key": "shopperId",
+      "value": "alex",
+      "type": "string",
+      "description": "Shopper used by Try your own gap."
+    },
+    {
+      "key": "gapPaise",
+      "value": "10000",
+      "type": "string",
+      "description": "Nonnegative integer in paise used by Try your own gap."
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "description": "Register the store catalog before recording orders.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Write succeeded with HTTP 204 and an empty body\", function () {",
+              "    pm.response.to.have.status(204);",
+              "    pm.expect(pm.response.text()).to.equal(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Register Pasta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/pasta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "pasta"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pasta\",\n  \"category\": \"Pantry\",\n  \"pricePaise\": 10000,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for pasta. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        },
+        {
+          "name": "Register Milk",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/milk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "milk"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Milk\",\n  \"category\": \"Dairy\",\n  \"pricePaise\": 5000,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for milk. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        },
+        {
+          "name": "Register Tomato sauce",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/sauce",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "sauce"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tomato sauce\",\n  \"category\": \"Pantry\",\n  \"pricePaise\": 13500,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for sauce. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        },
+        {
+          "name": "Register Plain yoghurt",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/yoghurt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "yoghurt"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plain yoghurt\",\n  \"category\": \"Dairy\",\n  \"pricePaise\": 6000,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for yoghurt. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        },
+        {
+          "name": "Register Whole wheat bread",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/bread",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "bread"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Whole wheat bread\",\n  \"category\": \"Bakery\",\n  \"pricePaise\": 4500,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for bread. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        },
+        {
+          "name": "Register Rice",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/products/rice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "products",
+                "rice"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rice\",\n  \"category\": \"Pantry\",\n  \"pricePaise\": 41200,\n  \"inStock\": true,\n  \"offerEligible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save the current catalog entry for rice. Duplicate this request and change the URL's SKU and body to add a different product."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Completed orders",
+      "description": "Seed Alex's shopping history and two other shoppers' orders. A PUT to the same order ID replaces it.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "for (const days of [1, 3, 7, 9, 14, 21, 28, 31, 42]) {",
+              "    const date = new Date();",
+              "    date.setUTCDate(date.getUTCDate() - days);",
+              "    pm.variables.set(\"daysAgo\" + days, date.toISOString());",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Write succeeded with HTTP 204 and an empty body\", function () {",
+              "    pm.response.to.have.status(204);",
+              "    pm.expect(pm.response.text()).to.equal(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "o1 · alex · 42 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo42}}\",\n  \"items\": [\n    {\n      \"sku\": \"pasta\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"sauce\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of pasta, sauce. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o2 · alex · 28 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo28}}\",\n  \"items\": [\n    {\n      \"sku\": \"pasta\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"sauce\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of pasta, sauce. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o3 · alex · 14 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo14}}\",\n  \"items\": [\n    {\n      \"sku\": \"pasta\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"sauce\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"yoghurt\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of pasta, sauce, yoghurt. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o4 · alex · 21 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo21}}\",\n  \"items\": [\n    {\n      \"sku\": \"milk\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"yoghurt\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of milk, yoghurt. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o5 · alex · 7 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o5"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo7}}\",\n  \"items\": [\n    {\n      \"sku\": \"milk\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"yoghurt\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of milk, yoghurt. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o6 · alex · 31 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o6"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo31}}\",\n  \"items\": [\n    {\n      \"sku\": \"rice\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of rice. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o7 · alex · 1 day ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o7"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"completedAt\": \"{{daysAgo1}}\",\n  \"items\": [\n    {\n      \"sku\": \"rice\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of rice. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o8 · blair · 9 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o8"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"blair\",\n  \"completedAt\": \"{{daysAgo9}}\",\n  \"items\": [\n    {\n      \"sku\": \"milk\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"bread\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of milk, bread. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        },
+        {
+          "name": "o9 · casey · 3 days ago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/orders/o9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "orders",
+                "o9"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"casey\",\n  \"completedAt\": \"{{daysAgo3}}\",\n  \"items\": [\n    {\n      \"sku\": \"milk\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    },\n    {\n      \"sku\": \"bread\",\n      \"quantity\": 1,\n      \"addedAtCheckout\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completed purchase of milk, bread. The folder script sets the sample date. Use a new order ID when recording a separate purchase."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "description": "Use the first four requests to check the sample data. Use the last request to freely vary the shopper, basket and gap.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Shelf matches the request and ranks valid items\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const cart = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+              "    const shelf = pm.response.json();",
+              "    pm.expect(shelf.gapPaise).to.equal(cart.gapPaise);",
+              "    pm.expect(shelf.recommendations).to.be.an(\"array\");",
+              "    pm.expect(shelf.recommendations.length).to.be.at.most(cart.limit || 5);",
+              "    const seen = new Set();",
+              "    let previousScore = Infinity;",
+              "    for (const item of shelf.recommendations) {",
+              "        pm.expect(seen.has(item.sku)).to.equal(false);",
+              "        pm.expect(cart.basketSkus).not.to.include(item.sku);",
+              "        pm.expect(item.score).to.be.at.most(previousScore);",
+              "        pm.expect(item.remainingPaise).to.equal(Math.max(0, cart.gapPaise - item.pricePaise));",
+              "        pm.expect(item.signals).to.be.an(\"array\").that.is.not.empty;",
+              "        seen.add(item.sku);",
+              "        previousScore = item.score;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "₹59 gap · close it with yoghurt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Yoghurt leads and clears the gap\", function () {",
+                  "    const [first] = pm.response.json().recommendations;",
+                  "    pm.expect(first).to.have.property(\"sku\", \"yoghurt\");",
+                  "    pm.expect(first.remainingPaise).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"basketSkus\": [\n    \"pasta\",\n    \"milk\"\n  ],\n  \"gapPaise\": 5900,\n  \"limit\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Alex has pasta and milk in the basket. Weekly yoghurt at ₹60 closes this gap."
+          }
+        },
+        {
+          "name": "₹135 gap · exact fit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tomato sauce exactly covers the gap\", function () {",
+                  "    const [first] = pm.response.json().recommendations;",
+                  "    pm.expect(first).to.have.property(\"sku\", \"sauce\");",
+                  "    pm.expect(first.remainingPaise).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"basketSkus\": [\n    \"pasta\",\n    \"milk\"\n  ],\n  \"gapPaise\": 13500,\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Return only the best match. Tomato sauce is an exact fit."
+          }
+        },
+        {
+          "name": "₹412 gap · prioritize relevance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sauce leads and leaves 27700 paise\", function () {",
+                  "    const [first] = pm.response.json().recommendations;",
+                  "    pm.expect(first).to.have.property(\"sku\", \"sauce\");",
+                  "    pm.expect(first.remainingPaise).to.equal(27700);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Recently repurchased rice is held back\", function () {",
+                  "    const skus = pm.response.json().recommendations.map(item => item.sku);",
+                  "    pm.expect(skus).not.to.include(\"rice\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"basketSkus\": [\n    \"pasta\",\n    \"milk\"\n  ],\n  \"gapPaise\": 41200,\n  \"limit\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Compare with the small gap using the same basket. Sauce pairs with pasta. Rice was purchased yesterday."
+          }
+        },
+        {
+          "name": "Zero gap · threshold already reached",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Shelf is empty\", function () {",
+                  "    pm.expect(pm.response.json().recommendations).to.deep.equal([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"basketSkus\": [\n    \"pasta\",\n    \"milk\"\n  ],\n  \"gapPaise\": 0,\n  \"limit\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "The offer threshold has already been reached."
+          }
+        },
+        {
+          "name": "Try your own gap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"{{shopperId}}\",\n  \"basketSkus\": [\"pasta\", \"milk\"],\n  \"gapPaise\": {{gapPaise}},\n  \"limit\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Change the gapPaise and shopperId collection variables or edit this request body to test a different basket."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation",
+      "item": [
+        {
+          "name": "Reject a negative gap",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Negative gap returns HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stores/{{storeId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stores",
+                "{{storeId}}",
+                "recommendations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopperId\": \"alex\",\n  \"basketSkus\": [\n    \"pasta\",\n    \"milk\"\n  ],\n  \"gapPaise\": -1,\n  \"limit\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "A negative gap is invalid. This request demonstrates the API's HTTP 400 response."
+          }
+        }
+      ]
+    }
+  ]
+}

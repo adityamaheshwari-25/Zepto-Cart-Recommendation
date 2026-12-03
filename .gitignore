@@ -1,0 +1,19 @@
+# Maven build output and IntelliJ compiler output
+/target/
+/out/
+
+# Local IDE metadata
+/.idea/
+*.iml
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Runtime logs and JVM crash reports
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db
